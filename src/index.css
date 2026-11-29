@@ -15,6 +15,10 @@
   --radius-ui: 12px;
   --font-sans: "Google Sans Flex", "Open Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* §4 breakpoints: mobile ≤ 640px (max-sm:), tablet 641–1024px (sm:max-lg:), desktop > 1024px (lg:). */
+  --breakpoint-sm: 641px;
+  --breakpoint-lg: 1025px;
 }
 
 html {

@@ -70,6 +70,8 @@ export function useSimulation(
   const engineRef = useRef<Engine | null>(null)
   const mcRef = useRef<MouseConstraint | null>(null)
   const sizeRef = useRef({ w: 0, h: 0 })
+  // §16: read live; the Shockwave ring and collision particles consult it. Physics never does.
+  const reducedMotionRef = useRef(false)
   // Seeded with the target rate and the Demo Scene so the first 250 ms don't flash the empty state.
   const [stats, setStats] = useState({ fps: Math.round(1000 / STEP_MS), objectCount: DEMO_SCENE.length })
 
@@ -102,6 +104,13 @@ export function useSimulation(
     }
     window.addEventListener('pointerup', release)
     window.addEventListener('pointercancel', release)
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+    reducedMotionRef.current = motionQuery.matches
+    const onMotionChange = (e: MediaQueryListEvent) => {
+      reducedMotionRef.current = e.matches
+    }
+    motionQuery.addEventListener('change', onMotionChange)
 
     // §7: canvas pointer-down by Tool. The Select Tool is left to the MouseConstraint.
     const onPointerDown = (e: PointerEvent) => {
@@ -205,6 +214,7 @@ export function useSimulation(
       canvas.removeEventListener('touchend', handlers.mouseup)
       window.removeEventListener('pointerup', release)
       window.removeEventListener('pointercancel', release)
+      motionQuery.removeEventListener('change', onMotionChange)
       canvas.removeEventListener('pointerdown', onPointerDown)
       mcRef.current = null
       engineRef.current = null
