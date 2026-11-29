@@ -6,6 +6,7 @@ import EmptyState from './ui/EmptyState'
 import Footer from './ui/Footer'
 import Header from './ui/Header'
 import Toolbar from './ui/Toolbar'
+import { useShortcuts } from './ui/useShortcuts'
 
 export default function App() {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -24,6 +25,8 @@ export default function App() {
     setTool('select')
     resetScene()
   }
+
+  useShortcuts({ onTool: setTool, onTogglePlay: () => setRunning((r) => !r), onReset: reset })
 
   return (
     <div className="flex h-dvh flex-col overflow-hidden">
