@@ -1,0 +1,27 @@
+@import url("https://fonts.googleapis.com/css2?family=Google+Sans+Flex:opsz,wght@6..144,1..1000&family=JetBrains+Mono:wght@400..700&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --color-background: #0b0f19;
+  --color-surface: #111827;
+  --color-elevated: #1e293b;
+  --color-border: #273449;
+  --color-primary: #8b5cf6;
+  --color-secondary: #22d3ee;
+  --color-text-primary: #f8fafc;
+  --color-text-secondary: #94a3b8;
+  --color-success: #34d399;
+  --color-danger: #f43f5e;
+  --radius-ui: 12px;
+  --font-sans: "Google Sans Flex", "Open Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+html {
+  color-scheme: dark;
+}
+
+body {
+  background: var(--color-background);
+  color: var(--color-text-primary);
+}
