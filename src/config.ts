@@ -32,4 +32,8 @@ export const RESIZE_SLACK = 1
 // Geometry (§9.3).
 export const BOUNDARY_THICKNESS = 200
 export const PLATFORM_THICKNESS = 20
+export const OBJECT_CATEGORY = 0x0001 // Matter default
 export const STATIC_CATEGORY = 0x0002
+
+// Drag and throw (§9.5).
+export const DRAG_STIFFNESS = 0.2

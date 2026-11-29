@@ -1,17 +1,26 @@
-import { useEffect, type RefObject } from 'react'
-import { Body, Composite, Engine } from 'matter-js'
+import { useEffect, useRef, type RefObject } from 'react'
+import { Body, Composite, Engine, Events, Mouse, MouseConstraint } from 'matter-js'
 import {
+  DRAG_STIFFNESS,
   ESCAPE_MARGIN,
   ESCAPE_NET_MS,
   MAX_ANGULAR_SPEED,
   MAX_SPEED,
   MAX_STEPS_PER_FRAME,
+  OBJECT_CATEGORY,
+  OBJECT_COLOURS,
+  OBJECT_DEFAULTS,
   PLATFORMS_ON,
   RESIZE_SLACK,
   STEP_MS,
 } from '../config'
 import { draw } from './render'
-import { clampObjects, createDemoScene, setBoundaries, syncPlatforms, wakeObjects } from './world'
+import { clampObjects, createDemoScene, createObject, setBoundaries, syncPlatforms, wakeObjects, type Shape } from './world'
+
+export type Tool = 'select' | Shape
+
+// Matter's Mouse keeps its canvas listeners on itself, undeclared in the typings (§9.6).
+type MouseHandlers = Record<'mousemove' | 'mousedown' | 'mouseup' | 'mousewheel', EventListener>
 
 function clampSpeeds(bodies: Body[]) {
   for (const body of bodies) {
@@ -25,7 +34,11 @@ function clampSpeeds(bodies: Body[]) {
 export function useSimulation(
   containerRef: RefObject<HTMLDivElement | null>,
   canvasRef: RefObject<HTMLCanvasElement | null>,
+  { tool }: { tool: Tool },
 ) {
+  const toolRef = useRef(tool)
+  const mcRef = useRef<MouseConstraint | null>(null)
+
   useEffect(() => {
     const container = containerRef.current
     const canvas = canvasRef.current
@@ -38,6 +51,37 @@ export function useSimulation(
     let h = 0
     let dpr = 1
 
+    // §9.5
+    const mouse = Mouse.create(canvas)
+    const handlers = mouse as unknown as MouseHandlers
+    canvas.removeEventListener('wheel', handlers.mousewheel)
+    const mc = MouseConstraint.create(engine, {
+      mouse,
+      constraint: { stiffness: DRAG_STIFFNESS, render: { visible: false } },
+    })
+    Composite.add(world, mc)
+    mcRef.current = mc
+    // Matter misses a release outside the canvas and has no touchcancel.
+    const release = () => {
+      mouse.button = -1
+    }
+    window.addEventListener('pointerup', release)
+    window.addEventListener('pointercancel', release)
+
+    // §10: shape Tools spawn on pointer-down; the Select Tool is left to the MouseConstraint.
+    const spawn = (e: PointerEvent) => {
+      const shape = toolRef.current
+      if (shape === 'select' || e.button !== 0) return
+      const { size, density } = OBJECT_DEFAULTS
+      const rect = canvas.getBoundingClientRect()
+      const r = size / 2
+      const x = Math.min(Math.max(e.clientX - rect.left, r), w - r)
+      const y = Math.min(Math.max(e.clientY - rect.top, r), h - r)
+      const colour = OBJECT_COLOURS[Math.floor(Math.random() * OBJECT_COLOURS.length)]
+      Composite.add(world, createObject(shape, x, y, size, density, colour))
+    }
+    canvas.addEventListener('pointerdown', spawn)
+
     // §9.4
     const resize = () => {
       w = container.clientWidth
@@ -47,6 +91,7 @@ export function useSimulation(
       canvas.style.height = `${h}px`
       canvas.width = Math.round(w * dpr)
       canvas.height = Math.round(h * dpr)
+      mouse.pixelRatio = dpr
       setBoundaries(world, w, h)
       syncPlatforms(world, w, h, PLATFORMS_ON)
       clampObjects(world, w, h, RESIZE_SLACK)
@@ -64,6 +109,7 @@ export function useSimulation(
     let lastNet = last
     let acc = 0
     let raf = 0
+    let cursor = ''
     const frame = (now: number) => {
       acc += now - last
       last = now
@@ -81,6 +127,11 @@ export function useSimulation(
         clampObjects(world, w, h, ESCAPE_MARGIN)
       }
       draw(ctx, world.bodies, w, h, dpr)
+      const next = toolRef.current !== 'select' ? 'crosshair' : (mc.body as Body | null) ? 'grabbing' : 'grab'
+      if (next !== cursor) {
+        cursor = next
+        canvas.style.cursor = next
+      }
       raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
@@ -89,7 +140,27 @@ export function useSimulation(
     return () => {
       cancelAnimationFrame(raf)
       observer.disconnect()
+      canvas.removeEventListener('mousemove', handlers.mousemove)
+      canvas.removeEventListener('touchmove', handlers.mousemove)
+      canvas.removeEventListener('mousedown', handlers.mousedown)
+      canvas.removeEventListener('touchstart', handlers.mousedown)
+      canvas.removeEventListener('mouseup', handlers.mouseup)
+      canvas.removeEventListener('touchend', handlers.mouseup)
+      window.removeEventListener('pointerup', release)
+      window.removeEventListener('pointercancel', release)
+      canvas.removeEventListener('pointerdown', spawn)
+      mcRef.current = null
+      ;(Events.off as (obj: object) => void)(engine)
       Engine.clear(engine)
     }
   }, [containerRef, canvasRef])
+
+  // §9.5: only the Select Tool grabs. Declared after the engine effect so it runs once mcRef is set.
+  useEffect(() => {
+    toolRef.current = tool
+    const mc = mcRef.current
+    if (!mc) return
+    mc.collisionFilter.mask = tool === 'select' ? OBJECT_CATEGORY : 0
+    if (tool !== 'select') mc.constraint.bodyB = null
+  }, [tool])
 }
