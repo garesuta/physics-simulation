@@ -11,7 +11,7 @@ const TOOLS: [Tool, string, string, LucideIcon][] = [
   ['shockwave', 'Shockwave', 'E', Zap],
 ]
 
-const BUTTON = `group relative grid size-10 place-items-center rounded-[9px] transition-colors duration-150 motion-reduce:transition-none ${FOCUS}`
+const BUTTON = `group relative grid size-10 place-items-center rounded-[9px] max-sm:size-9.5 transition-colors duration-150 motion-reduce:transition-none ${FOCUS}`
 const IDLE = 'text-text-secondary hover:bg-elevated hover:text-text-primary'
 
 export default function Toolbar({
@@ -26,7 +26,8 @@ export default function Toolbar({
   rainDisabled: boolean
 }) {
   return (
-    <div className="absolute top-1/2 left-3 flex -translate-y-1/2 flex-col gap-1 rounded-ui border border-border bg-surface p-1.5">
+    // §4: vertical at the left-centre; horizontal at the bottom-centre on mobile.
+    <div className="absolute top-1/2 left-3 flex -translate-y-1/2 flex-col gap-1 rounded-ui border border-border bg-surface p-1.5 max-sm:top-auto max-sm:bottom-3 max-sm:left-1/2 max-sm:-translate-x-1/2 max-sm:translate-y-0 max-sm:flex-row">
       {TOOLS.map(([id, name, key, Icon]) => (
         <button
           key={id}
@@ -48,7 +49,7 @@ export default function Toolbar({
           </Tooltip>
         </button>
       ))}
-      <div className="mx-1.5 my-1 h-px bg-border" aria-hidden />
+      <div className="mx-1.5 my-1 h-px bg-border max-sm:mx-1 max-sm:my-1.5 max-sm:h-auto max-sm:w-px" aria-hidden />
       {/* §11.5: a one-shot action, no active state, no shortcut. §7: disabled at the cap. */}
       <button
         type="button"

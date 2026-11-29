@@ -23,7 +23,7 @@ export default function Footer({
   timeScale: number
 }) {
   return (
-    <footer className="flex h-8 shrink-0 items-center gap-4 border-t border-border bg-surface px-4 text-xs text-text-secondary">
+    <footer className="flex h-8 shrink-0 items-center gap-4 border-t border-border bg-surface px-4 text-xs text-text-secondary max-sm:hidden">
       <span className={`font-mono ${capFlash ? 'text-danger' : ''}`}>
         {objectCount} / {objectCap} objects
       </span>

@@ -81,3 +81,20 @@ body {
     transition: none;
   }
 }
+
+/* §4: bigger thumbs for fingers; the margin keeps the 24px thumb clear of the label row. */
+@media (pointer: coarse) {
+  .slider {
+    margin-block: 10px;
+  }
+
+  .slider::-webkit-slider-thumb {
+    width: 24px;
+    height: 24px;
+  }
+
+  .slider::-moz-range-thumb {
+    width: 24px;
+    height: 24px;
+  }
+}
