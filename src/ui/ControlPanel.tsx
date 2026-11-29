@@ -118,12 +118,13 @@ function Drawer({ summary, children }: { summary: string; children: ReactNode })
         open ? '' : 'translate-y-[calc(100%-52px)]'
       }`}
     >
+      {/* §16: the handle spans the viewport, so its §3 ring is inset; a 2px offset would fall off-screen on three sides. */}
       <button
         type="button"
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((o) => !o)}
-        className={`flex h-13 shrink-0 items-center gap-3 rounded-t-ui px-4 ${FOCUS}`}
+        className="flex h-13 shrink-0 items-center gap-3 rounded-t-ui px-4 focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-secondary"
       >
         <span className="text-sm font-semibold">Settings</span>
         <span className="truncate font-mono text-xs text-text-secondary">{summary}</span>
