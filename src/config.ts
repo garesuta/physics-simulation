@@ -68,6 +68,16 @@ export const ESCAPE_NET_MS = 1000
 export const ESCAPE_MARGIN = 50
 export const RESIZE_SLACK = 1
 
+// Object cap (§5). A fixed default until the Sandbox Settings slider arrives (ticket 14).
+export const MAX_OBJECTS = 150
+
+// Rain (§11.5).
+export const RAIN_COUNT = { min: 20, max: 30 }
+export const RAIN_SIZE = { min: 20, max: 42 }
+export const RAIN_SLOT = 50
+// Widest extent at any rotation, as a multiple of size: circle 1, rectangle its diagonal, triangle its circumscribed diameter.
+export const RAIN_EXTENT = { circle: 1, rectangle: 1.17, triangle: 1.16 }
+
 // Live statistics (§14).
 export const STATS_MS = 250
 

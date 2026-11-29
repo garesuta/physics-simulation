@@ -5,6 +5,8 @@ import {
   ESCAPE_MARGIN,
   ESCAPE_NET_MS,
   MAX_ANGULAR_SPEED,
+  MAX_OBJECTS,
+  RAIN_COUNT,
   MAX_SPEED,
   MAX_STEPS_PER_FRAME,
   OBJECT_CATEGORY,
@@ -23,6 +25,7 @@ import {
   clampObjects,
   createDemoScene,
   createObject,
+  createRain,
   removeObjects,
   setBoundaries,
   syncPlatforms,
@@ -255,5 +258,17 @@ export function useSimulation(
     Composite.add(engine.world, createDemoScene(sizeRef.current.w, sizeRef.current.h, worldRef.current))
   }, [])
 
-  return { stats, clear, resetScene }
+  // §11.5: one burst from the edge opposite gravity, clipped to the remaining capacity. Works while paused.
+  const rain = useCallback(() => {
+    const engine = engineRef.current
+    if (!engine) return
+    const capacity = MAX_OBJECTS - engine.world.bodies.filter((b) => b.label === 'object').length
+    if (capacity <= 0) return
+    const count = Math.min(RAIN_COUNT.min + Math.floor(Math.random() * (RAIN_COUNT.max - RAIN_COUNT.min + 1)), capacity)
+    const { w, h } = sizeRef.current
+    const world = worldRef.current
+    Composite.add(engine.world, createRain(w, h, count, world.gravity < 0, objectRef.current.density, world))
+  }, [])
+
+  return { stats, rain, clear, resetScene }
 }

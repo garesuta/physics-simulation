@@ -6,6 +6,9 @@ import {
   OBJECT_COLOURS,
   OBJECT_DEFAULTS,
   PLATFORM_THICKNESS,
+  RAIN_EXTENT,
+  RAIN_SIZE,
+  RAIN_SLOT,
   STATIC_CATEGORY,
   type WorldSettings,
 } from '../config'
@@ -93,6 +96,33 @@ export const createDemoScene = (w: number, h: number, world: WorldSettings) =>
   DEMO_SCENE.map(([shape, fx, fy, size], i) =>
     createObject(shape, fx * w, fy * h, size, OBJECT_DEFAULTS.density, OBJECT_COLOURS[i % OBJECT_COLOURS.length], world),
   )
+
+const SHAPES: Shape[] = ['circle', 'rectangle', 'triangle']
+const randomInt = (min: number, max: number) => min + Math.floor(Math.random() * (max - min + 1))
+const pick = <T,>(items: T[]) => items[Math.floor(Math.random() * items.length)]
+
+/**
+ * Rain (§11.5): up to `count` random Objects in a slot grid, filled row by row from the top edge
+ * (or the bottom edge when `fromBottom`), never past half the world height. Jitter keeps each
+ * Object inside its slot at any rotation, so neighbours never overlap.
+ */
+export function createRain(w: number, h: number, count: number, fromBottom: boolean, density: number, world: WorldSettings) {
+  const cols = Math.floor(w / RAIN_SLOT)
+  const rows = Math.floor(h / 2 / RAIN_SLOT)
+  const n = Math.min(count, cols * rows)
+  const left = (w - cols * RAIN_SLOT) / 2
+  const bodies = []
+  for (let i = 0; i < n; i++) {
+    const shape = pick(SHAPES)
+    const size = randomInt(RAIN_SIZE.min, RAIN_SIZE.max)
+    const jitter = (RAIN_SLOT - RAIN_EXTENT[shape] * size) / 2
+    const x = left + (i % cols) * RAIN_SLOT + RAIN_SLOT / 2 + (Math.random() * 2 - 1) * jitter
+    const fromEdge = Math.floor(i / cols) * RAIN_SLOT + RAIN_SLOT / 2 + (Math.random() * 2 - 1) * jitter
+    const y = fromBottom ? h - fromEdge : fromEdge
+    bodies.push(createObject(shape, x, y, size, density, pick(OBJECT_COLOURS), world, Math.random() * Math.PI * 2))
+  }
+  return bodies
+}
 
 export const removeObjects = (world: Composite) => removeLabelled(world, 'object')
 

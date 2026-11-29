@@ -14,7 +14,7 @@ export default function App() {
   const [object, setObject] = useState(OBJECT_DEFAULTS)
   const [tool, setTool] = useState<Tool>('select')
   const [running, setRunning] = useState(true)
-  const { stats, clear, resetScene } = useSimulation(containerRef, canvasRef, { world, object, tool, running })
+  const { stats, rain, clear, resetScene } = useSimulation(containerRef, canvasRef, { world, object, tool, running })
 
   // §8 / §11.3: defaults first, then the Demo Scene's Objects. The effects correct the rest.
   const reset = () => {
@@ -38,7 +38,7 @@ export default function App() {
         <div ref={containerRef} className="relative min-w-0 flex-1 overflow-hidden">
           <canvas ref={canvasRef} className="absolute inset-0 block touch-none" />
           {stats.objectCount === 0 && <EmptyState />}
-          <Toolbar tool={tool} onToolChange={setTool} />
+          <Toolbar tool={tool} onToolChange={setTool} onRain={rain} />
         </div>
         <ControlPanel
           world={world}
