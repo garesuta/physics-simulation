@@ -1,5 +1,6 @@
 import type { Body } from 'matter-js'
-import { CANVAS, GRID_BRIGHT_EVERY, GRID_CELL, OBJECT_ALPHA, OBJECT_GLOW, OBJECT_OUTLINE_WIDTH } from '../config'
+import { CANVAS, GRID_BRIGHT_EVERY, GRID_CELL, OBJECT_ALPHA, OBJECT_GLOW, OBJECT_OUTLINE_WIDTH, PARTICLE_SIZE } from '../config'
+import type { ParticlePool } from './effects'
 
 function gridLines(ctx: CanvasRenderingContext2D, w: number, h: number, every: number, colour: string) {
   ctx.beginPath()
@@ -61,4 +62,17 @@ export function draw(ctx: CanvasRenderingContext2D, bodies: Body[], w: number, h
     ctx.stroke()
   }
   ctx.shadowBlur = 0
+}
+
+/** §13 step 7: called after `draw`, in its CSS-pixel transform. Particles fade linearly over their life. */
+export function drawParticles(ctx: CanvasRenderingContext2D, pool: ParticlePool, now: number) {
+  const half = PARTICLE_SIZE / 2
+  for (const p of pool.particles) {
+    const age = now - p.born
+    if (age >= p.life) continue
+    ctx.globalAlpha = 1 - age / p.life
+    ctx.fillStyle = p.colour
+    ctx.fillRect(p.x + p.vx * age - half, p.y + p.vy * age - half, PARTICLE_SIZE, PARTICLE_SIZE)
+  }
+  ctx.globalAlpha = 1
 }

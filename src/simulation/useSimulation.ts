@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
-import { Body, Composite, Engine, Events, Mouse, MouseConstraint, Query } from 'matter-js'
+import { Body, Composite, Engine, Events, Mouse, MouseConstraint, Query, Vector } from 'matter-js'
 import {
   DRAG_STIFFNESS,
   ESCAPE_MARGIN,
@@ -11,6 +11,8 @@ import {
   MAX_STEPS_PER_FRAME,
   OBJECT_CATEGORY,
   OBJECT_COLOURS,
+  PARTICLE_MAX_BURSTS,
+  PARTICLE_MIN_SPEED,
   PLATFORMS_ON,
   RESIZE_SLACK,
   STATS_MS,
@@ -19,7 +21,8 @@ import {
   type ObjectSettings,
   type WorldSettings,
 } from '../config'
-import { draw } from './render'
+import { createParticlePool, burstParticles } from './effects'
+import { draw, drawParticles } from './render'
 import {
   DEMO_SCENE,
   clampObjects,
@@ -158,6 +161,28 @@ export function useSimulation(
     const observer = new ResizeObserver(resize)
     observer.observe(container)
 
+    // §15: the Events.off(engine) cleanup removes this listener.
+    const particles = createParticlePool()
+    let bursts = 0 // this frame's
+    let frameNow = 0 // bursts share the frame's clock so drawParticles never sees a negative age
+    Events.on(engine, 'collisionStart', (event) => {
+      if (reducedMotionRef.current) return
+      for (const pair of event.pairs) {
+        if (bursts >= PARTICLE_MAX_BURSTS) return
+        const { parentA, parentB, normal, supports } = pair.collision
+        const speed = Math.abs(Vector.dot(Vector.sub(Body.getVelocity(parentA), Body.getVelocity(parentB)), normal))
+        if (speed < PARTICLE_MIN_SPEED) continue
+        // A Platform or Boundary takes the colour of the Object that hit it. Matter gives them a fillStyle too, so go by label.
+        const a = parentA.label === 'object' ? parentA.render.fillStyle : undefined
+        const b = parentB.label === 'object' ? parentB.render.fillStyle : undefined
+        const first = a ?? b
+        if (!first) continue
+        // supports[0] is a live vertex in the reused pair: copy its coordinates now.
+        burstParticles(particles, supports[0].x, supports[0].y, speed, first, b ?? first, frameNow)
+        bursts++
+      }
+    })
+
     // §9.2
     let last = performance.now()
     let lastNet = last
@@ -169,6 +194,8 @@ export function useSimulation(
     const frame = (now: number) => {
       acc += now - last
       last = now
+      bursts = 0
+      frameNow = now
       if (!runningRef.current) acc = 0 // §9.2 paused: no steps; drawing continues
       let steps = 0
       while (acc >= STEP_MS && steps < MAX_STEPS_PER_FRAME) {
@@ -184,6 +211,7 @@ export function useSimulation(
         clampObjects(world, w, h, ESCAPE_MARGIN)
       }
       draw(ctx, world.bodies, w, h, dpr)
+      drawParticles(ctx, particles, now)
       const next = toolRef.current !== 'select' ? 'crosshair' : (mc.body as Body | null) ? 'grabbing' : 'grab'
       if (next !== cursor) {
         cursor = next
