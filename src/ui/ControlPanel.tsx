@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Shuffle } from 'lucide-react'
+import { Eraser, RotateCcw, Shuffle } from 'lucide-react'
 import {
   OBJECT_COLOURS,
   OBJECT_RANGES,
@@ -9,7 +9,7 @@ import {
   type ObjectSettings,
   type WorldSettings,
 } from '../config'
-import { Segmented, Slider } from './controls'
+import { Button, Segmented, Slider } from './controls'
 
 const COLOUR_NAMES = ['Violet', 'Cyan', 'Green', 'Rose', 'Amber', 'Pink'] // same order as OBJECT_COLOURS
 
@@ -36,11 +36,17 @@ export default function ControlPanel({
   onWorldChange,
   object,
   onObjectChange,
+  objectCount,
+  onClear,
+  onReset,
 }: {
   world: WorldSettings
   onWorldChange: (world: WorldSettings) => void
   object: ObjectSettings
   onObjectChange: (object: ObjectSettings) => void
+  objectCount: number
+  onClear: () => void
+  onReset: () => void
 }) {
   return (
     <aside className="w-80 shrink-0 overflow-y-auto border-l border-border bg-surface">
@@ -95,6 +101,18 @@ export default function ControlPanel({
           value={object.colour}
           onChange={(colour) => onObjectChange({ ...object, colour })}
         />
+      </Section>
+      <Section title="Simulation">
+        <div className="grid grid-cols-2 gap-2">
+          <Button onClick={onClear} disabled={objectCount === 0}>
+            <Eraser size={16} aria-hidden />
+            Clear
+          </Button>
+          <Button onClick={onReset}>
+            <RotateCcw size={16} aria-hidden />
+            Reset
+          </Button>
+        </div>
       </Section>
     </aside>
   )

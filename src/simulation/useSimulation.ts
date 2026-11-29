@@ -1,4 +1,4 @@
-import { useEffect, useRef, type RefObject } from 'react'
+import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { Body, Composite, Engine, Events, Mouse, MouseConstraint } from 'matter-js'
 import {
   DRAG_STIFFNESS,
@@ -11,12 +11,23 @@ import {
   OBJECT_COLOURS,
   PLATFORMS_ON,
   RESIZE_SLACK,
+  STATS_MS,
   STEP_MS,
   type ObjectSettings,
   type WorldSettings,
 } from '../config'
 import { draw } from './render'
-import { clampObjects, createDemoScene, createObject, setBoundaries, syncPlatforms, wakeObjects, type Shape } from './world'
+import {
+  DEMO_SCENE,
+  clampObjects,
+  createDemoScene,
+  createObject,
+  removeObjects,
+  setBoundaries,
+  syncPlatforms,
+  wakeObjects,
+  type Shape,
+} from './world'
 
 export type Tool = 'select' | Shape
 
@@ -41,13 +52,22 @@ function applyWorldSettings(body: Body, { bounciness, airResistance }: WorldSett
 export function useSimulation(
   containerRef: RefObject<HTMLDivElement | null>,
   canvasRef: RefObject<HTMLCanvasElement | null>,
-  { world: worldSettings, object, tool }: { world: WorldSettings; object: ObjectSettings; tool: Tool },
+  {
+    world: worldSettings,
+    object,
+    tool,
+    running,
+  }: { world: WorldSettings; object: ObjectSettings; tool: Tool; running: boolean },
 ) {
   const worldRef = useRef(worldSettings)
   const objectRef = useRef(object)
   const toolRef = useRef(tool)
+  const runningRef = useRef(running)
   const engineRef = useRef<Engine | null>(null)
   const mcRef = useRef<MouseConstraint | null>(null)
+  const sizeRef = useRef({ w: 0, h: 0 })
+  // Seeded with the target rate and the Demo Scene so the first 250 ms don't flash the empty state.
+  const [stats, setStats] = useState({ fps: Math.round(1000 / STEP_MS), objectCount: DEMO_SCENE.length })
 
   useEffect(() => {
     const container = containerRef.current
@@ -105,6 +125,8 @@ export function useSimulation(
       canvas.width = Math.round(w * dpr)
       canvas.height = Math.round(h * dpr)
       mouse.pixelRatio = dpr
+      sizeRef.current.w = w
+      sizeRef.current.h = h
       setBoundaries(world, w, h)
       syncPlatforms(world, w, h, PLATFORMS_ON)
       clampObjects(world, w, h, RESIZE_SLACK)
@@ -123,9 +145,12 @@ export function useSimulation(
     let acc = 0
     let raf = 0
     let cursor = ''
+    let frames = 0
+    let lastStats = last
     const frame = (now: number) => {
       acc += now - last
       last = now
+      if (!runningRef.current) acc = 0 // §9.2 paused: no steps; drawing continues
       let steps = 0
       while (acc >= STEP_MS && steps < MAX_STEPS_PER_FRAME) {
         const n = Math.ceil(2 * engine.timing.timeScale)
@@ -144,6 +169,15 @@ export function useSimulation(
       if (next !== cursor) {
         cursor = next
         canvas.style.cursor = next
+      }
+      // §14
+      frames++
+      if (now - lastStats >= STATS_MS) {
+        let objectCount = 0
+        for (const body of world.bodies) if (body.label === 'object') objectCount++
+        setStats({ fps: Math.round((frames * 1000) / (now - lastStats)), objectCount })
+        frames = 0
+        lastStats = now
       }
       raf = requestAnimationFrame(frame)
     }
@@ -175,6 +209,10 @@ export function useSimulation(
     objectRef.current = object
   }, [object])
 
+  useEffect(() => {
+    runningRef.current = running
+  }, [running])
+
   // §8: World Settings apply live to the engine and every Object; never recreates the engine.
   useEffect(() => {
     worldRef.current = worldSettings
@@ -195,4 +233,20 @@ export function useSimulation(
     mc.collisionFilter.mask = tool === 'select' ? OBJECT_CATEGORY : 0
     if (tool !== 'select') mc.constraint.bodyB = null
   }, [tool])
+
+  // §11.2: Objects only; Boundaries, Platforms and the MouseConstraint stay.
+  const clear = useCallback(() => {
+    const engine = engineRef.current
+    if (engine) removeObjects(engine.world)
+  }, [])
+
+  // §8: rebuilds the Demo Scene's Objects; never touches Platforms. App resets the settings.
+  const resetScene = useCallback(() => {
+    const engine = engineRef.current
+    if (!engine) return
+    removeObjects(engine.world)
+    Composite.add(engine.world, createDemoScene(sizeRef.current.w, sizeRef.current.h))
+  }, [])
+
+  return { stats, clear, resetScene }
 }

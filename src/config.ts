@@ -51,6 +51,9 @@ export const ESCAPE_NET_MS = 1000
 export const ESCAPE_MARGIN = 50
 export const RESIZE_SLACK = 1
 
+// Live statistics (§14).
+export const STATS_MS = 250
+
 // Geometry (§9.3).
 export const BOUNDARY_THICKNESS = 200
 export const PLATFORM_THICKNESS = 20

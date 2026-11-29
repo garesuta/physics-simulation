@@ -75,7 +75,7 @@ export function createObject(
 }
 
 // Hand-placed in the top band: [shape, x / w, y / h, size]. Colours cycle through the swatches.
-const DEMO_SCENE: [Shape, number, number, number][] = [
+export const DEMO_SCENE: [Shape, number, number, number][] = [
   ['circle', 0.1, 0.1, 34],
   ['rectangle', 0.2, 0.18, 38],
   ['triangle', 0.28, 0.09, 36],
@@ -92,6 +92,8 @@ export const createDemoScene = (w: number, h: number) =>
   DEMO_SCENE.map(([shape, fx, fy, size], i) =>
     createObject(shape, fx * w, fy * h, size, OBJECT_DEFAULTS.density, OBJECT_COLOURS[i % OBJECT_COLOURS.length]),
   )
+
+export const removeObjects = (world: Composite) => removeLabelled(world, 'object')
 
 export function wakeObjects(world: Composite) {
   for (const body of world.bodies) if (body.label === 'object') Sleeping.set(body, false)

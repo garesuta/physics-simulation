@@ -1,6 +1,21 @@
-import { useId, type CSSProperties, type ReactNode } from 'react'
+import { useId, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react'
 
 const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary'
+
+/** A text button; `primary` gives it the accent fill. */
+export function Button({ primary, className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { primary?: boolean }) {
+  return (
+    <button
+      type="button"
+      {...props}
+      className={`flex h-9 items-center justify-center gap-2 rounded-ui px-3 text-[13px] font-medium transition-colors duration-150 motion-reduce:transition-none disabled:cursor-not-allowed disabled:opacity-40 ${FOCUS} ${
+        primary
+          ? 'bg-primary text-white enabled:hover:bg-primary/85'
+          : 'border border-border bg-elevated text-text-primary enabled:hover:bg-border'
+      } ${className}`}
+    />
+  )
+}
 
 /** Shows to the right of its `group relative` parent on hover and keyboard focus; never on (hover: none) devices. */
 export function Tooltip({ children }: { children: ReactNode }) {
