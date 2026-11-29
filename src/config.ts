@@ -106,6 +106,9 @@ export const STATIC_CATEGORY = 0x0002
 
 // Drag and throw (§9.5).
 export const DRAG_STIFFNESS = 0.2
+// Furthest the drag target may sit from the held point, per engine step. Keeps the pull weak enough
+// that collisions win, so a held Object can't be forced through a Platform or Boundary.
+export const DRAG_MAX_REACH = 20
 
 // Canvas drawing (§13). Canvas needs literal colours, so the §3 tokens are repeated here.
 export const CANVAS = {

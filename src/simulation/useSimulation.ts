@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
 import { Body, Composite, Engine, Events, Mouse, MouseConstraint, Query, Vector } from 'matter-js'
 import {
+  DRAG_MAX_REACH,
   DRAG_STIFFNESS,
   ESCAPE_MARGIN,
   ESCAPE_NET_MS,
@@ -107,6 +108,21 @@ export function useSimulation(
     })
     Composite.add(world, mc)
     mcRef.current = mc
+    // §9.5: MouseConstraint aims at the pointer each step (its own beforeUpdate runs first); cap that reach.
+    const dragTarget = { x: 0, y: 0 }
+    Events.on(engine, 'beforeUpdate', () => {
+      const held = mc.constraint.bodyB
+      if (!held || !mc.constraint.pointB) return
+      const ax = held.position.x + mc.constraint.pointB.x
+      const ay = held.position.y + mc.constraint.pointB.y
+      const dx = mouse.position.x - ax
+      const dy = mouse.position.y - ay
+      const d = Math.hypot(dx, dy)
+      if (d <= DRAG_MAX_REACH) return
+      dragTarget.x = ax + (dx * DRAG_MAX_REACH) / d
+      dragTarget.y = ay + (dy * DRAG_MAX_REACH) / d
+      mc.constraint.pointA = dragTarget
+    })
     // Matter misses a release outside the canvas and has no touchcancel.
     const release = () => {
       mouse.button = -1
