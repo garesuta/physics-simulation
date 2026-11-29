@@ -17,12 +17,12 @@ export function Button({ primary, className = '', ...props }: ButtonHTMLAttribut
   )
 }
 
-/** Shows to the right of its `group relative` parent on hover and keyboard focus; never on (hover: none) devices. */
+/** Shows to the right of its `group relative` parent (above it on mobile) on hover and keyboard focus; never on (hover: none) devices. */
 export function Tooltip({ children }: { children: ReactNode }) {
   return (
     <span
       aria-hidden
-      className="pointer-events-none absolute top-1/2 left-full ml-3 hidden -translate-y-1/2 items-center gap-2 rounded-lg border border-border bg-elevated px-2 py-1 text-xs whitespace-nowrap text-text-primary group-hover:flex [@media(hover:hover)]:group-focus-visible:flex"
+      className="pointer-events-none absolute top-1/2 left-full ml-3 hidden -translate-y-1/2 items-center gap-2 rounded-lg border border-border bg-elevated px-2 py-1 text-xs whitespace-nowrap text-text-primary group-hover:flex [@media(hover:hover)]:group-focus-visible:flex max-sm:top-auto max-sm:bottom-full max-sm:left-1/2 max-sm:mb-3 max-sm:ml-0 max-sm:-translate-x-1/2 max-sm:translate-y-0"
     >
       {children}
     </span>
@@ -98,7 +98,7 @@ export function Segmented<T extends string>({
             aria-label={option.children ? option.label : undefined}
             aria-pressed={option.value === value}
             onClick={() => onChange(option.value)}
-            className={`grid h-8 flex-1 place-items-center rounded-lg text-[13px] transition-colors duration-150 motion-reduce:transition-none ${FOCUS} ${
+            className={`grid h-8 flex-1 pointer-coarse:h-9.5 place-items-center rounded-lg text-[13px] transition-colors duration-150 motion-reduce:transition-none ${FOCUS} ${
               option.value === value ? 'bg-elevated text-text-primary' : 'text-text-secondary hover:text-text-primary'
             }`}
           >

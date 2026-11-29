@@ -34,7 +34,8 @@ export default function App() {
         onTogglePlay={() => setRunning((r) => !r)}
         onReset={reset}
       />
-      <main className="flex min-h-0 flex-1">
+      {/* §4 mobile: the bottom padding keeps the canvas clear of the peeking drawer handle. */}
+      <main className="flex min-h-0 flex-1 max-sm:pb-13">
         <div ref={containerRef} className="relative min-w-0 flex-1 overflow-hidden">
           <canvas ref={canvasRef} className="absolute inset-0 block touch-none" />
           {stats.objectCount === 0 && <EmptyState />}
