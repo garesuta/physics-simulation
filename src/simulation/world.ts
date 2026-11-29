@@ -126,6 +126,8 @@ export function createRain(w: number, h: number, count: number, fromBottom: bool
 
 export const removeObjects = (world: Composite) => removeLabelled(world, 'object')
 
+export const countObjects = (world: Composite) => world.bodies.filter((b) => b.label === 'object').length
+
 export function wakeObjects(world: Composite) {
   for (const body of world.bodies) if (body.label === 'object') Sleeping.set(body, false)
 }

@@ -5,19 +5,17 @@ import {
   ESCAPE_MARGIN,
   ESCAPE_NET_MS,
   MAX_ANGULAR_SPEED,
-  MAX_OBJECTS,
   RAIN_COUNT,
   MAX_SPEED,
   MAX_STEPS_PER_FRAME,
   OBJECT_CATEGORY,
   OBJECT_COLOURS,
-  PLATFORMS_ON,
   RESIZE_SLACK,
-  SHOCKWAVE_RADIUS,
   STATS_MS,
   STEP_MS,
   SUBSTEPS_PER_TIME_SCALE,
   type ObjectSettings,
+  type SandboxSettings,
   type WorldSettings,
 } from '../config'
 import { fireShockwave, pruneRings, type Ring } from './effects'
@@ -25,6 +23,7 @@ import { draw, drawShockwaves } from './render'
 import {
   DEMO_SCENE,
   clampObjects,
+  countObjects,
   createDemoScene,
   createObject,
   createRain,
@@ -49,6 +48,9 @@ function clampSpeeds(bodies: Body[]) {
   }
 }
 
+// §14: counts a refused spawn or Rain.
+const countCapHit = <T extends { capHits: number }>(stats: T) => ({ ...stats, capHits: stats.capHits + 1 })
+
 // Every Object's restitution and frictionAir are the World Settings' (§5).
 function applyWorldSettings(body: Body, { bounciness, airResistance }: WorldSettings) {
   body.restitution = bounciness
@@ -61,12 +63,14 @@ export function useSimulation(
   {
     world: worldSettings,
     object,
+    sandbox,
     tool,
     running,
-  }: { world: WorldSettings; object: ObjectSettings; tool: Tool; running: boolean },
+  }: { world: WorldSettings; object: ObjectSettings; sandbox: SandboxSettings; tool: Tool; running: boolean },
 ) {
   const worldRef = useRef(worldSettings)
   const objectRef = useRef(object)
+  const sandboxRef = useRef(sandbox)
   const toolRef = useRef(tool)
   const runningRef = useRef(running)
   const engineRef = useRef<Engine | null>(null)
@@ -75,7 +79,7 @@ export function useSimulation(
   // §16: read live; the Shockwave ring and collision particles consult it. Physics never does.
   const reducedMotionRef = useRef(false)
   // Seeded with the target rate and the Demo Scene so the first 250 ms don't flash the empty state.
-  const [stats, setStats] = useState({ fps: Math.round(1000 / STEP_MS), objectCount: DEMO_SCENE.length })
+  const [stats, setStats] = useState({ fps: Math.round(1000 / STEP_MS), objectCount: DEMO_SCENE.length, capHits: 0 })
 
   useEffect(() => {
     const container = containerRef.current
@@ -128,7 +132,13 @@ export function useSimulation(
         return
       }
       if (shape === 'shockwave') {
-        fireShockwave(world, rings, e.clientX - rect.left, e.clientY - rect.top, SHOCKWAVE_RADIUS, performance.now())
+        const r = sandboxRef.current.shockwaveRadius
+        fireShockwave(world, rings, e.clientX - rect.left, e.clientY - rect.top, r, performance.now())
+        return
+      }
+      // §7: refused at the cap.
+      if (countObjects(world) >= sandboxRef.current.objectCap) {
+        setStats(countCapHit)
         return
       }
       // §10: shape Tools spawn at the pointer, clamped inside the world.
@@ -154,7 +164,7 @@ export function useSimulation(
       sizeRef.current.w = w
       sizeRef.current.h = h
       setBoundaries(world, w, h)
-      syncPlatforms(world, w, h, PLATFORMS_ON)
+      syncPlatforms(world, w, h, sandboxRef.current.platforms)
       clampObjects(world, w, h, RESIZE_SLACK)
       // Moved Boundaries and Platforms don't wake Objects sleeping on the old ones.
       wakeObjects(world)
@@ -203,7 +213,8 @@ export function useSimulation(
       if (now - lastStats >= STATS_MS) {
         let objectCount = 0
         for (const body of world.bodies) if (body.label === 'object') objectCount++
-        setStats({ fps: Math.round((frames * 1000) / (now - lastStats)), objectCount })
+        const fps = Math.round((frames * 1000) / (now - lastStats))
+        setStats((s) => ({ ...s, fps, objectCount }))
         frames = 0
         lastStats = now
       }
@@ -241,6 +252,18 @@ export function useSimulation(
   useEffect(() => {
     runningRef.current = running
   }, [running])
+
+  useEffect(() => {
+    sandboxRef.current = sandbox
+  }, [sandbox])
+
+  // §8: the Platforms switch rebuilds or removes them, and wakes every Object so none hovers (§9.1).
+  useEffect(() => {
+    const engine = engineRef.current
+    if (!engine) return
+    syncPlatforms(engine.world, sizeRef.current.w, sizeRef.current.h, sandbox.platforms)
+    wakeObjects(engine.world)
+  }, [sandbox.platforms])
 
   // §8: World Settings apply live to the engine and every Object; never recreates the engine.
   useEffect(() => {
@@ -281,8 +304,11 @@ export function useSimulation(
   const rain = useCallback(() => {
     const engine = engineRef.current
     if (!engine) return
-    const capacity = MAX_OBJECTS - engine.world.bodies.filter((b) => b.label === 'object').length
-    if (capacity <= 0) return
+    const capacity = sandboxRef.current.objectCap - countObjects(engine.world)
+    if (capacity <= 0) {
+      setStats(countCapHit)
+      return
+    }
     const count = Math.min(RAIN_COUNT.min + Math.floor(Math.random() * (RAIN_COUNT.max - RAIN_COUNT.min + 1)), capacity)
     const { w, h } = sizeRef.current
     const world = worldRef.current

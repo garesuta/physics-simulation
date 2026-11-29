@@ -5,11 +5,13 @@ import {
   OBJECT_COLOURS,
   OBJECT_RANGES,
   PRESETS,
+  SANDBOX_RANGES,
   WORLD_RANGES,
   activePreset,
   formatNumber,
   formatTimeScale,
   type ObjectSettings,
+  type SandboxSettings,
   type WorldSettings,
 } from '../config'
 import { Button, FOCUS, Segmented, Slider } from './controls'
@@ -23,9 +25,14 @@ const COLOUR_OPTIONS = [
   { value: 'random', label: 'Random', children: <Shuffle size={14} aria-hidden /> },
 ]
 
-function Section({ title, children }: { title: string; children: ReactNode }) {
+const PLATFORM_OPTIONS = [
+  { value: 'on', label: 'On' },
+  { value: 'off', label: 'Off' },
+]
+
+function Section({ title, className = '', children }: { title: string; className?: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-4 border-b border-border p-4">
+    <section className={`flex flex-col gap-4 border-b border-border p-4 ${className}`}>
       <h2 className="text-sm font-semibold">{title}</h2>
       {children}
     </section>
@@ -37,6 +44,8 @@ export default function ControlPanel({
   onWorldChange,
   object,
   onObjectChange,
+  sandbox,
+  onSandboxChange,
   objectCount,
   onClear,
   onReset,
@@ -45,6 +54,8 @@ export default function ControlPanel({
   onWorldChange: (world: WorldSettings) => void
   object: ObjectSettings
   onObjectChange: (object: ObjectSettings) => void
+  sandbox: SandboxSettings
+  onSandboxChange: (sandbox: SandboxSettings) => void
   objectCount: number
   onClear: () => void
   onReset: () => void
@@ -102,6 +113,29 @@ export default function ControlPanel({
           options={COLOUR_OPTIONS}
           value={object.colour}
           onChange={(colour) => onObjectChange({ ...object, colour })}
+        />
+      </Section>
+      {/* §4: always open; last in the mobile drawer. */}
+      <Section title="Sandbox Settings" className="max-sm:order-last">
+        <Slider
+          label="Shockwave radius"
+          {...SANDBOX_RANGES.shockwaveRadius}
+          value={sandbox.shockwaveRadius}
+          format={(r) => `${r} px`}
+          onChange={(shockwaveRadius) => onSandboxChange({ ...sandbox, shockwaveRadius })}
+        />
+        <Slider
+          label="Object cap"
+          {...SANDBOX_RANGES.objectCap}
+          value={sandbox.objectCap}
+          format={String}
+          onChange={(objectCap) => onSandboxChange({ ...sandbox, objectCap })}
+        />
+        <Segmented
+          label="Platforms"
+          options={PLATFORM_OPTIONS}
+          value={sandbox.platforms ? 'on' : 'off'}
+          onChange={(platforms) => onSandboxChange({ ...sandbox, platforms: platforms === 'on' })}
         />
       </Section>
       <Section title="Presets">

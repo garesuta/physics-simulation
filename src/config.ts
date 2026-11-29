@@ -45,7 +45,19 @@ export const OBJECT_RANGES = {
   density: { min: 0.0005, max: 0.005, step: 0.0005 },
 }
 
-export const PLATFORMS_ON = true
+// Sandbox Settings (§5): never touched by Presets or Clear, restored by Reset.
+export const SANDBOX_DEFAULTS = {
+  shockwaveRadius: 250,
+  objectCap: 150,
+  platforms: true,
+}
+
+export type SandboxSettings = typeof SANDBOX_DEFAULTS
+
+export const SANDBOX_RANGES = {
+  shockwaveRadius: { min: 100, max: 500, step: 10 },
+  objectCap: { min: 20, max: 300, step: 10 },
+}
 
 export const OBJECT_COLOURS = ['#A78BFA', '#22D3EE', '#34D399', '#FB7185', '#FBBF24', '#F472B6']
 export const COLOUR_NAMES = ['Violet', 'Cyan', 'Green', 'Rose', 'Amber', 'Pink'] // same order as OBJECT_COLOURS
@@ -68,9 +80,6 @@ export const ESCAPE_NET_MS = 1000
 export const ESCAPE_MARGIN = 50
 export const RESIZE_SLACK = 1
 
-// Object cap (§5). A fixed default until the Sandbox Settings slider arrives (ticket 14).
-export const MAX_OBJECTS = 150
-
 // Rain (§11.5).
 export const RAIN_COUNT = { min: 20, max: 30 }
 export const RAIN_SIZE = { min: 20, max: 42 }
@@ -79,7 +88,6 @@ export const RAIN_SLOT = 50
 export const RAIN_EXTENT = { circle: 1, rectangle: 1.17, triangle: 1.16 }
 
 // Shockwave (§11.4).
-export const SHOCKWAVE_RADIUS = 250 // a fixed default until the Sandbox Settings slider arrives (ticket 14)
 export const SHOCKWAVE_STRENGTH = 25
 export const SHOCKWAVE_MASS_EXPONENT = 0.5
 export const SHOCKWAVE_RING_MS = 450
@@ -88,6 +96,7 @@ export const SHOCKWAVE_RING_GLOW = 16
 
 // Live statistics (§14).
 export const STATS_MS = 250
+export const CAP_FLASH_MS = 1000
 
 // Geometry (§9.3).
 export const BOUNDARY_THICKNESS = 200
