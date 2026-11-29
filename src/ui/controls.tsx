@@ -1,6 +1,6 @@
 import { useId, type ButtonHTMLAttributes, type CSSProperties, type ReactNode } from 'react'
 
-const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary'
+export const FOCUS = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary'
 
 /** A text button; `primary` gives it the accent fill. */
 export function Button({ primary, className = '', ...props }: ButtonHTMLAttributes<HTMLButtonElement> & { primary?: boolean }) {

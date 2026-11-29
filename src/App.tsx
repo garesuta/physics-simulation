@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { OBJECT_DEFAULTS, WORLD_DEFAULTS } from './config'
+import { OBJECT_DEFAULTS, WORLD_DEFAULTS, activePreset } from './config'
 import { useSimulation, type Tool } from './simulation/useSimulation'
 import ControlPanel from './ui/ControlPanel'
 import EmptyState from './ui/EmptyState'
@@ -50,7 +50,7 @@ export default function App() {
           onReset={reset}
         />
       </main>
-      <Footer timeScale={world.timeScale} />
+      <Footer preset={activePreset(world)} timeScale={world.timeScale} />
     </div>
   )
 }

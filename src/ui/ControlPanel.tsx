@@ -3,13 +3,15 @@ import { Eraser, RotateCcw, Shuffle } from 'lucide-react'
 import {
   OBJECT_COLOURS,
   OBJECT_RANGES,
+  PRESETS,
   WORLD_RANGES,
+  activePreset,
   formatNumber,
   formatTimeScale,
   type ObjectSettings,
   type WorldSettings,
 } from '../config'
-import { Button, Segmented, Slider } from './controls'
+import { Button, FOCUS, Segmented, Slider } from './controls'
 
 const COLOUR_NAMES = ['Violet', 'Cyan', 'Green', 'Rose', 'Amber', 'Pink'] // same order as OBJECT_COLOURS
 
@@ -48,6 +50,7 @@ export default function ControlPanel({
   onClear: () => void
   onReset: () => void
 }) {
+  const active = activePreset(world)
   return (
     <aside className="w-80 shrink-0 overflow-y-auto border-l border-border bg-surface">
       <Section title="World Settings">
@@ -101,6 +104,26 @@ export default function ControlPanel({
           value={object.colour}
           onChange={(colour) => onObjectChange({ ...object, colour })}
         />
+      </Section>
+      <Section title="Presets">
+        <div className="grid grid-cols-2 gap-2">
+          {PRESETS.map(({ name, gravity, timeScale, airResistance }) => (
+            <button
+              key={name}
+              type="button"
+              aria-pressed={name === active}
+              onClick={() => onWorldChange({ ...world, gravity, timeScale, airResistance })}
+              className={`flex flex-col items-start gap-1 rounded-ui border bg-elevated px-3 py-2 text-left transition-colors duration-150 motion-reduce:transition-none ${FOCUS} ${
+                name === active ? 'border-primary' : 'border-border hover:bg-border'
+              }`}
+            >
+              <span className="text-[13px] font-medium">{name}</span>
+              <span className="font-mono text-xs text-text-secondary">
+                g {formatNumber(gravity)} · {formatTimeScale(timeScale)}
+              </span>
+            </button>
+          ))}
+        </div>
       </Section>
       <Section title="Simulation">
         <div className="grid grid-cols-2 gap-2">

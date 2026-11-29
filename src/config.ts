@@ -16,6 +16,21 @@ export const WORLD_RANGES = {
   timeScale: { min: 0.1, max: 2, step: 0.05 },
 }
 
+// Presets (§6): each sets only these three World Settings.
+export const PRESETS = [
+  { name: 'Earth', gravity: 1, timeScale: 1, airResistance: 0.01 },
+  { name: 'Moon', gravity: 0.165, timeScale: 1, airResistance: 0 },
+  { name: 'Space', gravity: 0, timeScale: 1, airResistance: 0 },
+  { name: 'Reverse Gravity', gravity: -1, timeScale: 1, airResistance: 0.01 },
+  { name: 'Slow Motion', gravity: 1, timeScale: 0.25, airResistance: 0.01 },
+]
+
+/** The first Preset whose three values exactly equal `world`, or 'Custom'. Derived, never stored. */
+export const activePreset = (world: WorldSettings) =>
+  PRESETS.find(
+    (p) => p.gravity === world.gravity && p.timeScale === world.timeScale && p.airResistance === world.airResistance,
+  )?.name ?? 'Custom'
+
 /** `colour` is one of OBJECT_COLOURS, or 'random'. */
 export type ObjectSettings = { size: number; density: number; colour: string }
 
