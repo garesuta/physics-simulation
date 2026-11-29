@@ -25,3 +25,55 @@ body {
   background: var(--color-background);
   color: var(--color-text-primary);
 }
+
+/* Slider (§3): accent-filled track up to --fill, white thumb ringed in accent.
+   Vendor thumb selectors stay in separate rules: an unknown one in a list voids the whole rule. */
+.slider {
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: linear-gradient(to right, var(--color-primary) var(--fill), var(--color-border) var(--fill));
+  cursor: pointer;
+}
+
+.slider::-moz-range-track {
+  background: transparent;
+}
+
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 9999px;
+  background: #fff;
+  border: 2px solid var(--color-primary);
+  transition: transform 150ms;
+}
+
+.slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 9999px;
+  background: #fff;
+  border: 2px solid var(--color-primary);
+  transition: transform 150ms;
+}
+
+.slider:hover::-webkit-slider-thumb {
+  transform: scale(1.15);
+}
+
+.slider:hover::-moz-range-thumb {
+  transform: scale(1.15);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slider::-webkit-slider-thumb {
+    transition: none;
+  }
+
+  .slider::-moz-range-thumb {
+    transition: none;
+  }
+}

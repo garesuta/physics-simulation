@@ -7,14 +7,36 @@ export const WORLD_DEFAULTS = {
   timeScale: 1,
 }
 
-export const OBJECT_DEFAULTS = {
+export type WorldSettings = typeof WORLD_DEFAULTS
+
+export const WORLD_RANGES = {
+  gravity: { min: -2, max: 2, step: 0.005 },
+  bounciness: { min: 0, max: 1, step: 0.05 },
+  airResistance: { min: 0, max: 0.1, step: 0.001 },
+  timeScale: { min: 0.1, max: 2, step: 0.05 },
+}
+
+/** `colour` is one of OBJECT_COLOURS, or 'random'. */
+export type ObjectSettings = { size: number; density: number; colour: string }
+
+export const OBJECT_DEFAULTS: ObjectSettings = {
   size: 30,
   density: 0.001,
+  colour: 'random',
+}
+
+export const OBJECT_RANGES = {
+  size: { min: 15, max: 60, step: 1 },
+  density: { min: 0.0005, max: 0.005, step: 0.0005 },
 }
 
 export const PLATFORMS_ON = true
 
 export const OBJECT_COLOURS = ['#A78BFA', '#22D3EE', '#34D399', '#FB7185', '#FBBF24', '#F472B6']
+
+// Number display (§5): trailing zeros trimmed.
+export const formatNumber = (n: number, decimals = 3) => String(Number(n.toFixed(decimals)))
+export const formatTimeScale = (n: number) => `${n.toFixed(2)}×`
 
 // Matter defaults, used for Objects, Platforms and Boundaries.
 export const FRICTION = 0.1

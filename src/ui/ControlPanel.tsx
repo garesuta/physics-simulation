@@ -1,0 +1,101 @@
+import type { ReactNode } from 'react'
+import { Shuffle } from 'lucide-react'
+import {
+  OBJECT_COLOURS,
+  OBJECT_RANGES,
+  WORLD_RANGES,
+  formatNumber,
+  formatTimeScale,
+  type ObjectSettings,
+  type WorldSettings,
+} from '../config'
+import { Segmented, Slider } from './controls'
+
+const COLOUR_NAMES = ['Violet', 'Cyan', 'Green', 'Rose', 'Amber', 'Pink'] // same order as OBJECT_COLOURS
+
+const COLOUR_OPTIONS = [
+  ...OBJECT_COLOURS.map((colour, i) => ({
+    value: colour,
+    label: COLOUR_NAMES[i],
+    children: <span className="size-3.5 rounded-full" style={{ background: colour }} />,
+  })),
+  { value: 'random', label: 'Random', children: <Shuffle size={14} aria-hidden /> },
+]
+
+function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className="flex flex-col gap-4 border-b border-border p-4">
+      <h2 className="text-sm font-semibold">{title}</h2>
+      {children}
+    </section>
+  )
+}
+
+export default function ControlPanel({
+  world,
+  onWorldChange,
+  object,
+  onObjectChange,
+}: {
+  world: WorldSettings
+  onWorldChange: (world: WorldSettings) => void
+  object: ObjectSettings
+  onObjectChange: (object: ObjectSettings) => void
+}) {
+  return (
+    <aside className="w-80 shrink-0 overflow-y-auto border-l border-border bg-surface">
+      <Section title="World Settings">
+        <Slider
+          label="Gravity"
+          {...WORLD_RANGES.gravity}
+          value={world.gravity}
+          format={formatNumber}
+          onChange={(gravity) => onWorldChange({ ...world, gravity })}
+        />
+        <Slider
+          label="Bounciness"
+          {...WORLD_RANGES.bounciness}
+          value={world.bounciness}
+          format={formatNumber}
+          onChange={(bounciness) => onWorldChange({ ...world, bounciness })}
+        />
+        <Slider
+          label="Air resistance"
+          {...WORLD_RANGES.airResistance}
+          value={world.airResistance}
+          format={formatNumber}
+          onChange={(airResistance) => onWorldChange({ ...world, airResistance })}
+        />
+        <Slider
+          label="Time scale"
+          {...WORLD_RANGES.timeScale}
+          value={world.timeScale}
+          format={formatTimeScale}
+          onChange={(timeScale) => onWorldChange({ ...world, timeScale })}
+        />
+      </Section>
+      <Section title="Object Settings">
+        <Slider
+          label="Size"
+          {...OBJECT_RANGES.size}
+          value={object.size}
+          format={(size) => `${size} px`}
+          onChange={(size) => onObjectChange({ ...object, size })}
+        />
+        <Slider
+          label="Density"
+          {...OBJECT_RANGES.density}
+          value={object.density}
+          format={(density) => formatNumber(density, 4)}
+          onChange={(density) => onObjectChange({ ...object, density })}
+        />
+        <Segmented
+          label="Colour"
+          options={COLOUR_OPTIONS}
+          value={object.colour}
+          onChange={(colour) => onObjectChange({ ...object, colour })}
+        />
+      </Section>
+    </aside>
+  )
+}

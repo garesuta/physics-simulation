@@ -9,10 +9,11 @@ import {
   MAX_STEPS_PER_FRAME,
   OBJECT_CATEGORY,
   OBJECT_COLOURS,
-  OBJECT_DEFAULTS,
   PLATFORMS_ON,
   RESIZE_SLACK,
   STEP_MS,
+  type ObjectSettings,
+  type WorldSettings,
 } from '../config'
 import { draw } from './render'
 import { clampObjects, createDemoScene, createObject, setBoundaries, syncPlatforms, wakeObjects, type Shape } from './world'
@@ -31,12 +32,21 @@ function clampSpeeds(bodies: Body[]) {
   }
 }
 
+// Every Object's restitution and frictionAir are the World Settings' (§5).
+function applyWorldSettings(body: Body, { bounciness, airResistance }: WorldSettings) {
+  body.restitution = bounciness
+  body.frictionAir = airResistance
+}
+
 export function useSimulation(
   containerRef: RefObject<HTMLDivElement | null>,
   canvasRef: RefObject<HTMLCanvasElement | null>,
-  { tool }: { tool: Tool },
+  { world: worldSettings, object, tool }: { world: WorldSettings; object: ObjectSettings; tool: Tool },
 ) {
+  const worldRef = useRef(worldSettings)
+  const objectRef = useRef(object)
   const toolRef = useRef(tool)
+  const engineRef = useRef<Engine | null>(null)
   const mcRef = useRef<MouseConstraint | null>(null)
 
   useEffect(() => {
@@ -47,6 +57,7 @@ export function useSimulation(
 
     const engine = Engine.create({ enableSleeping: true })
     const world = engine.world
+    engineRef.current = engine
     let w = 0
     let h = 0
     let dpr = 1
@@ -72,13 +83,15 @@ export function useSimulation(
     const spawn = (e: PointerEvent) => {
       const shape = toolRef.current
       if (shape === 'select' || e.button !== 0) return
-      const { size, density } = OBJECT_DEFAULTS
+      const { size, density, colour } = objectRef.current
       const rect = canvas.getBoundingClientRect()
       const r = size / 2
       const x = Math.min(Math.max(e.clientX - rect.left, r), w - r)
       const y = Math.min(Math.max(e.clientY - rect.top, r), h - r)
-      const colour = OBJECT_COLOURS[Math.floor(Math.random() * OBJECT_COLOURS.length)]
-      Composite.add(world, createObject(shape, x, y, size, density, colour))
+      const fill = colour === 'random' ? OBJECT_COLOURS[Math.floor(Math.random() * OBJECT_COLOURS.length)] : colour
+      const body = createObject(shape, x, y, size, density, fill)
+      applyWorldSettings(body, worldRef.current)
+      Composite.add(world, body)
     }
     canvas.addEventListener('pointerdown', spawn)
 
@@ -150,12 +163,31 @@ export function useSimulation(
       window.removeEventListener('pointercancel', release)
       canvas.removeEventListener('pointerdown', spawn)
       mcRef.current = null
+      engineRef.current = null
       ;(Events.off as (obj: object) => void)(engine)
       Engine.clear(engine)
     }
   }, [containerRef, canvasRef])
 
-  // §9.5: only the Select Tool grabs. Declared after the engine effect so it runs once mcRef is set.
+  // Effects below are declared after the engine effect so they run once its refs are set.
+
+  useEffect(() => {
+    objectRef.current = object
+  }, [object])
+
+  // §8: World Settings apply live to the engine and every Object; never recreates the engine.
+  useEffect(() => {
+    worldRef.current = worldSettings
+    const engine = engineRef.current
+    if (!engine) return
+    engine.gravity.y = worldSettings.gravity
+    engine.timing.timeScale = worldSettings.timeScale
+    for (const body of engine.world.bodies) if (body.label === 'object') applyWorldSettings(body, worldSettings)
+    // A gravity change doesn't wake sleeping Objects (§9.1).
+    wakeObjects(engine.world)
+  }, [worldSettings])
+
+  // §9.5: only the Select Tool grabs.
   useEffect(() => {
     toolRef.current = tool
     const mc = mcRef.current
