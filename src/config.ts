@@ -78,6 +78,14 @@ export const RAIN_SLOT = 50
 // Widest extent at any rotation, as a multiple of size: circle 1, rectangle its diagonal, triangle its circumscribed diameter.
 export const RAIN_EXTENT = { circle: 1, rectangle: 1.17, triangle: 1.16 }
 
+// Shockwave (§11.4).
+export const SHOCKWAVE_RADIUS = 250 // a fixed default until the Sandbox Settings slider arrives (ticket 14)
+export const SHOCKWAVE_STRENGTH = 25
+export const SHOCKWAVE_MASS_EXPONENT = 0.5
+export const SHOCKWAVE_RING_MS = 450
+export const SHOCKWAVE_RING_WIDTH = 2
+export const SHOCKWAVE_RING_GLOW = 16
+
 // Live statistics (§14).
 export const STATS_MS = 250
 
@@ -98,6 +106,7 @@ export const CANVAS = {
   gridBright: 'rgba(39, 52, 73, 0.8)',
   platformOutline: 'rgba(148, 163, 184, 0.25)',
   objectOutline: 'rgba(255, 255, 255, 0.35)',
+  shockwave: '#22D3EE', // secondary accent
 }
 export const GRID_CELL = 32
 export const GRID_BRIGHT_EVERY = 4

@@ -1,4 +1,4 @@
-import { Circle, CloudRain, MousePointer2, RectangleHorizontal, Trash2, Triangle, type LucideIcon } from 'lucide-react'
+import { Circle, CloudRain, MousePointer2, RectangleHorizontal, Trash2, Triangle, Zap, type LucideIcon } from 'lucide-react'
 import type { Tool } from '../simulation/useSimulation'
 import { FOCUS, Tooltip } from './controls'
 
@@ -8,6 +8,7 @@ const TOOLS: [Tool, string, string, LucideIcon][] = [
   ['rectangle', 'Rectangle', 'B', RectangleHorizontal],
   ['triangle', 'Triangle', 'T', Triangle],
   ['delete', 'Delete', 'D', Trash2],
+  ['shockwave', 'Shockwave', 'E', Zap],
 ]
 
 const BUTTON = `group relative grid size-10 place-items-center rounded-[9px] transition-colors duration-150 motion-reduce:transition-none ${FOCUS}`

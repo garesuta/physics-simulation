@@ -13,13 +13,15 @@ import {
   OBJECT_COLOURS,
   PLATFORMS_ON,
   RESIZE_SLACK,
+  SHOCKWAVE_RADIUS,
   STATS_MS,
   STEP_MS,
   SUBSTEPS_PER_TIME_SCALE,
   type ObjectSettings,
   type WorldSettings,
 } from '../config'
-import { draw } from './render'
+import { fireShockwave, pruneRings, type Ring } from './effects'
+import { draw, drawShockwaves } from './render'
 import {
   DEMO_SCENE,
   clampObjects,
@@ -33,7 +35,7 @@ import {
   type Shape,
 } from './world'
 
-export type Tool = 'select' | 'delete' | Shape
+export type Tool = 'select' | 'delete' | 'shockwave' | Shape
 
 // Matter's Mouse keeps its canvas listeners on itself, undeclared in the typings (§9.6).
 type MouseHandlers = Record<'mousemove' | 'mousedown' | 'mouseup' | 'mousewheel', EventListener>
@@ -87,6 +89,7 @@ export function useSimulation(
     let w = 0
     let h = 0
     let dpr = 1
+    const rings: Ring[] = [] // §11.4
 
     // §9.5
     const mouse = Mouse.create(canvas)
@@ -122,6 +125,10 @@ export function useSimulation(
         const point = { x: e.clientX - rect.left, y: e.clientY - rect.top }
         const hit = Query.point(world.bodies.filter((b) => b.label === 'object'), point).pop()
         if (hit) Composite.remove(world, hit)
+        return
+      }
+      if (shape === 'shockwave') {
+        fireShockwave(world, rings, e.clientX - rect.left, e.clientY - rect.top, SHOCKWAVE_RADIUS, performance.now())
         return
       }
       // §10: shape Tools spawn at the pointer, clamped inside the world.
@@ -184,6 +191,8 @@ export function useSimulation(
         clampObjects(world, w, h, ESCAPE_MARGIN)
       }
       draw(ctx, world.bodies, w, h, dpr)
+      pruneRings(rings, now)
+      drawShockwaves(ctx, rings, now, reducedMotionRef.current)
       const next = toolRef.current !== 'select' ? 'crosshair' : (mc.body as Body | null) ? 'grabbing' : 'grab'
       if (next !== cursor) {
         cursor = next
