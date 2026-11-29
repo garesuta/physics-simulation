@@ -104,3 +104,12 @@ export const GRID_BRIGHT_EVERY = 4
 export const OBJECT_ALPHA = 0.87
 export const OBJECT_OUTLINE_WIDTH = 1.5
 export const OBJECT_GLOW = 16
+
+// Collision particles (§15).
+export const PARTICLE_MIN_SPEED = 6 // impact speed that fires a burst
+export const PARTICLE_COUNT = { min: 3, max: 10, perSpeed: 1 / 3 } // clamp(round(speed / 3), 3, 10)
+export const PARTICLE_POOL = 200
+export const PARTICLE_MAX_BURSTS = 4 // per frame
+export const PARTICLE_LIFE_MS = { min: 400, max: 600 }
+export const PARTICLE_DRIFT = { min: 0.03, max: 0.15 } // px per ms
+export const PARTICLE_SIZE = 3 // px, square
