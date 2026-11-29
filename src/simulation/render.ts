@@ -1,6 +1,17 @@
 import type { Body } from 'matter-js'
-import { CANVAS, GRID_BRIGHT_EVERY, GRID_CELL, OBJECT_ALPHA, OBJECT_GLOW, OBJECT_OUTLINE_WIDTH, PARTICLE_SIZE } from '../config'
-import type { ParticlePool } from './effects'
+import {
+  CANVAS,
+  GRID_BRIGHT_EVERY,
+  GRID_CELL,
+  OBJECT_ALPHA,
+  OBJECT_GLOW,
+  OBJECT_OUTLINE_WIDTH,
+  PARTICLE_SIZE,
+  SHOCKWAVE_RING_GLOW,
+  SHOCKWAVE_RING_MS,
+  SHOCKWAVE_RING_WIDTH,
+} from '../config'
+import type { ParticlePool, Ring } from './effects'
 
 function gridLines(ctx: CanvasRenderingContext2D, w: number, h: number, every: number, colour: string) {
   ctx.beginPath()
@@ -61,6 +72,24 @@ export function draw(ctx: CanvasRenderingContext2D, bodies: Body[], w: number, h
     ctx.globalAlpha = 1
     ctx.stroke()
   }
+  ctx.shadowBlur = 0
+}
+
+/** §13 step 6: each ring grows from 0 to `r` while fading; under reduced motion it stays at `r` and only fades (§11.4). */
+export function drawShockwaves(ctx: CanvasRenderingContext2D, rings: Ring[], now: number, reducedMotion: boolean) {
+  ctx.lineWidth = SHOCKWAVE_RING_WIDTH
+  ctx.strokeStyle = CANVAS.shockwave
+  ctx.shadowColor = CANVAS.shockwave
+  ctx.shadowBlur = SHOCKWAVE_RING_GLOW
+  for (const ring of rings) {
+    // The rAF timestamp can trail the click's performance.now() by a frame.
+    const t = Math.min(Math.max((now - ring.start) / SHOCKWAVE_RING_MS, 0), 1)
+    ctx.beginPath()
+    ctx.arc(ring.x, ring.y, reducedMotion ? ring.r : ring.r * t, 0, Math.PI * 2)
+    ctx.globalAlpha = 1 - t
+    ctx.stroke()
+  }
+  ctx.globalAlpha = 1
   ctx.shadowBlur = 0
 }
 

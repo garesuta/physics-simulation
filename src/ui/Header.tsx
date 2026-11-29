@@ -2,9 +2,9 @@ import type { ReactNode } from 'react'
 import { Atom, Pause, Play, RotateCcw } from 'lucide-react'
 import { Button } from './controls'
 
-function Chip({ children }: { children: ReactNode }) {
+function Chip({ children, className = 'border-border text-text-secondary' }: { children: ReactNode; className?: string }) {
   return (
-    <span className="flex h-7 items-center gap-2 rounded-full border border-border bg-background px-3 text-xs whitespace-nowrap text-text-secondary">
+    <span className={`flex h-7 items-center gap-2 rounded-full border bg-background px-3 text-xs whitespace-nowrap ${className}`}>
       {children}
     </span>
   )
@@ -14,12 +14,14 @@ export default function Header({
   running,
   fps,
   objectCount,
+  capFlash,
   onTogglePlay,
   onReset,
 }: {
   running: boolean
   fps: number
   objectCount: number
+  capFlash: boolean
   onTogglePlay: () => void
   onReset: () => void
 }) {
@@ -38,8 +40,9 @@ export default function Header({
         <Chip>
           <span className="font-mono text-text-primary">{fps}</span> FPS
         </Chip>
-        <Chip>
-          <span className="font-mono text-text-primary">{objectCount}</span> objects
+        {/* §14: flashes in the danger colour on a refused spawn or Rain. */}
+        <Chip className={capFlash ? 'border-danger text-danger' : undefined}>
+          <span className={`font-mono ${capFlash ? '' : 'text-text-primary'}`}>{objectCount}</span> objects
         </Chip>
       </div>
       <Button onClick={onReset}>

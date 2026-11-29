@@ -8,6 +8,7 @@ const TOOL_KEYS: Record<string, Tool> = {
   b: 'rectangle',
   t: 'triangle',
   d: 'delete',
+  e: 'shockwave',
   escape: 'select',
 }
 
