@@ -123,17 +123,17 @@ export function useSimulation(
 
     // §7: canvas pointer-down by Tool. The Select Tool is left to the MouseConstraint.
     const onPointerDown = (e: PointerEvent) => {
-      const shape = toolRef.current
-      if (shape === 'select' || e.button !== 0) return
+      const tool = toolRef.current
+      if (tool === 'select' || e.button !== 0) return
       const rect = canvas.getBoundingClientRect()
       // §11.6: remove the topmost Object under the pointer (drawn last = topmost); Platforms and Boundaries are ignored.
-      if (shape === 'delete') {
+      if (tool === 'delete') {
         const point = { x: e.clientX - rect.left, y: e.clientY - rect.top }
         const hit = Query.point(world.bodies.filter((b) => b.label === 'object'), point).pop()
         if (hit) Composite.remove(world, hit)
         return
       }
-      if (shape === 'shockwave') {
+      if (tool === 'shockwave') {
         const r = sandboxRef.current.shockwaveRadius
         fireShockwave(world, rings, e.clientX - rect.left, e.clientY - rect.top, r, performance.now())
         return
@@ -149,7 +149,7 @@ export function useSimulation(
       const x = Math.min(Math.max(e.clientX - rect.left, r), w - r)
       const y = Math.min(Math.max(e.clientY - rect.top, r), h - r)
       const fill = colour === 'random' ? OBJECT_COLOURS[Math.floor(Math.random() * OBJECT_COLOURS.length)] : colour
-      Composite.add(world, createObject(shape, x, y, size, density, fill, worldRef.current))
+      Composite.add(world, createObject(tool, x, y, size, density, fill, worldRef.current))
     }
     canvas.addEventListener('pointerdown', onPointerDown)
 

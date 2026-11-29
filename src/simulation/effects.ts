@@ -21,7 +21,7 @@ export type Ring = { x: number; y: number; r: number; start: number }
 // The mass of a default Object: a circle of size 30 and density 0.001.
 const REF_MASS = createObject('circle', 0, 0, OBJECT_DEFAULTS.size, OBJECT_DEFAULTS.density, '', WORLD_DEFAULTS).mass
 
-/** Blasts every Object within `r` of (x, y) outward, wakes them all, and queues a ring. Works while paused. */
+/** Pushes every Object within `r` of (x, y) outward, wakes them all, and queues a ring. Works while paused. */
 export function fireShockwave(world: Composite, rings: Ring[], x: number, y: number, r: number, now: number) {
   for (const body of world.bodies) {
     if (body.label !== 'object') continue
@@ -54,7 +54,7 @@ export function pruneRings(rings: Ring[], now: number) {
 
 export type Particle = { x: number; y: number; vx: number; vy: number; born: number; life: number; colour: string }
 
-/** Preallocated ring: `next` is always the oldest slot, so a burst recycles the oldest first. */
+/** Preallocated circular buffer: `next` is always the oldest slot, so a burst recycles the oldest first. */
 export type ParticlePool = { particles: Particle[]; next: number }
 
 export function createParticlePool(): ParticlePool {
