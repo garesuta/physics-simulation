@@ -13,6 +13,7 @@ import {
   RESIZE_SLACK,
   STATS_MS,
   STEP_MS,
+  SUBSTEPS_PER_TIME_SCALE,
   type ObjectSettings,
   type WorldSettings,
 } from '../config'
@@ -109,9 +110,7 @@ export function useSimulation(
       const x = Math.min(Math.max(e.clientX - rect.left, r), w - r)
       const y = Math.min(Math.max(e.clientY - rect.top, r), h - r)
       const fill = colour === 'random' ? OBJECT_COLOURS[Math.floor(Math.random() * OBJECT_COLOURS.length)] : colour
-      const body = createObject(shape, x, y, size, density, fill)
-      applyWorldSettings(body, worldRef.current)
-      Composite.add(world, body)
+      Composite.add(world, createObject(shape, x, y, size, density, fill, worldRef.current))
     }
     canvas.addEventListener('pointerdown', spawn)
 
@@ -135,7 +134,7 @@ export function useSimulation(
     }
 
     resize()
-    Composite.add(world, createDemoScene(w, h))
+    Composite.add(world, createDemoScene(w, h, worldRef.current))
     const observer = new ResizeObserver(resize)
     observer.observe(container)
 
@@ -153,7 +152,7 @@ export function useSimulation(
       if (!runningRef.current) acc = 0 // §9.2 paused: no steps; drawing continues
       let steps = 0
       while (acc >= STEP_MS && steps < MAX_STEPS_PER_FRAME) {
-        const n = Math.ceil(2 * engine.timing.timeScale)
+        const n = Math.ceil(SUBSTEPS_PER_TIME_SCALE * engine.timing.timeScale)
         for (let i = 0; i < n; i++) Engine.update(engine, STEP_MS / n)
         clampSpeeds(world.bodies)
         acc -= STEP_MS
@@ -245,7 +244,7 @@ export function useSimulation(
     const engine = engineRef.current
     if (!engine) return
     removeObjects(engine.world)
-    Composite.add(engine.world, createDemoScene(sizeRef.current.w, sizeRef.current.h))
+    Composite.add(engine.world, createDemoScene(sizeRef.current.w, sizeRef.current.h, worldRef.current))
   }, [])
 
   return { stats, clear, resetScene }

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Eraser, RotateCcw, Shuffle } from 'lucide-react'
 import {
+  COLOUR_NAMES,
   OBJECT_COLOURS,
   OBJECT_RANGES,
   PRESETS,
@@ -12,8 +13,6 @@ import {
   type WorldSettings,
 } from '../config'
 import { Button, FOCUS, Segmented, Slider } from './controls'
-
-const COLOUR_NAMES = ['Violet', 'Cyan', 'Green', 'Rose', 'Amber', 'Pink'] // same order as OBJECT_COLOURS
 
 const COLOUR_OPTIONS = [
   ...OBJECT_COLOURS.map((colour, i) => ({

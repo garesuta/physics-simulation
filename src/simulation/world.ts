@@ -7,7 +7,7 @@ import {
   OBJECT_DEFAULTS,
   PLATFORM_THICKNESS,
   STATIC_CATEGORY,
-  WORLD_DEFAULTS,
+  type WorldSettings,
 } from '../config'
 
 export type Shape = 'circle' | 'rectangle' | 'triangle'
@@ -53,14 +53,15 @@ export function createObject(
   size: number,
   density: number,
   colour: string,
+  world: WorldSettings,
   angle = 0,
 ) {
   const options: IChamferableBodyDefinition = {
     label: 'object',
     angle,
     render: { fillStyle: colour },
-    restitution: WORLD_DEFAULTS.bounciness,
-    frictionAir: WORLD_DEFAULTS.airResistance,
+    restitution: world.bounciness,
+    frictionAir: world.airResistance,
     friction: FRICTION,
     frictionStatic: FRICTION_STATIC,
   }
@@ -88,9 +89,9 @@ export const DEMO_SCENE: [Shape, number, number, number][] = [
   ['circle', 0.88, 0.08, 32],
 ]
 
-export const createDemoScene = (w: number, h: number) =>
+export const createDemoScene = (w: number, h: number, world: WorldSettings) =>
   DEMO_SCENE.map(([shape, fx, fy, size], i) =>
-    createObject(shape, fx * w, fy * h, size, OBJECT_DEFAULTS.density, OBJECT_COLOURS[i % OBJECT_COLOURS.length]),
+    createObject(shape, fx * w, fy * h, size, OBJECT_DEFAULTS.density, OBJECT_COLOURS[i % OBJECT_COLOURS.length], world),
   )
 
 export const removeObjects = (world: Composite) => removeLabelled(world, 'object')

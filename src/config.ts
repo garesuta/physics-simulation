@@ -48,6 +48,7 @@ export const OBJECT_RANGES = {
 export const PLATFORMS_ON = true
 
 export const OBJECT_COLOURS = ['#A78BFA', '#22D3EE', '#34D399', '#FB7185', '#FBBF24', '#F472B6']
+export const COLOUR_NAMES = ['Violet', 'Cyan', 'Green', 'Rose', 'Amber', 'Pink'] // same order as OBJECT_COLOURS
 
 // Number display (§5): trailing zeros trimmed.
 export const formatNumber = (n: number, decimals = 3) => String(Number(n.toFixed(decimals)))
@@ -59,6 +60,7 @@ export const FRICTION_STATIC = 0.5
 
 // Loop (§9.2).
 export const STEP_MS = 1000 / 60
+export const SUBSTEPS_PER_TIME_SCALE = 2 // a base step runs ceil(2 × timeScale) substeps
 export const MAX_STEPS_PER_FRAME = 4
 export const MAX_SPEED = 30
 export const MAX_ANGULAR_SPEED = 0.5
@@ -77,3 +79,18 @@ export const STATIC_CATEGORY = 0x0002
 
 // Drag and throw (§9.5).
 export const DRAG_STIFFNESS = 0.2
+
+// Canvas drawing (§13). Canvas needs literal colours, so the §3 tokens are repeated here.
+export const CANVAS = {
+  background: '#0B0F19',
+  platformFill: '#1E293B', // elevated surface
+  gridFaint: 'rgba(39, 52, 73, 0.35)', // border colour
+  gridBright: 'rgba(39, 52, 73, 0.8)',
+  platformOutline: 'rgba(148, 163, 184, 0.25)',
+  objectOutline: 'rgba(255, 255, 255, 0.35)',
+}
+export const GRID_CELL = 32
+export const GRID_BRIGHT_EVERY = 4
+export const OBJECT_ALPHA = 0.87
+export const OBJECT_OUTLINE_WIDTH = 1.5
+export const OBJECT_GLOW = 16

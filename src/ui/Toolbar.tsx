@@ -1,6 +1,6 @@
 import { Circle, MousePointer2, RectangleHorizontal, Triangle, type LucideIcon } from 'lucide-react'
 import type { Tool } from '../simulation/useSimulation'
-import { Tooltip } from './controls'
+import { FOCUS, Tooltip } from './controls'
 
 const TOOLS: [Tool, string, string, LucideIcon][] = [
   ['select', 'Select', 'V', MousePointer2],
@@ -20,7 +20,7 @@ export default function Toolbar({ tool, onToolChange }: { tool: Tool; onToolChan
           aria-keyshortcuts={key}
           aria-pressed={tool === id}
           onClick={() => onToolChange(id)}
-          className={`group relative grid size-10 place-items-center rounded-[9px] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary motion-reduce:transition-none ${
+          className={`group relative grid size-10 place-items-center rounded-[9px] transition-colors duration-150 motion-reduce:transition-none ${FOCUS} ${
             tool === id
               ? 'bg-primary/20 text-primary shadow-[0_0_14px_rgba(139,92,246,0.35)] ring-1 ring-primary/60 ring-inset'
               : 'text-text-secondary hover:bg-elevated hover:text-text-primary'
