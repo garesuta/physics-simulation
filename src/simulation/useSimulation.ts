@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type RefObject } from 'react'
-import { Body, Composite, Engine, Events, Mouse, MouseConstraint } from 'matter-js'
+import { Body, Composite, Engine, Events, Mouse, MouseConstraint, Query } from 'matter-js'
 import {
   DRAG_STIFFNESS,
   ESCAPE_MARGIN,
@@ -30,7 +30,7 @@ import {
   type Shape,
 } from './world'
 
-export type Tool = 'select' | Shape
+export type Tool = 'select' | 'delete' | Shape
 
 // Matter's Mouse keeps its canvas listeners on itself, undeclared in the typings (§9.6).
 type MouseHandlers = Record<'mousemove' | 'mousedown' | 'mouseup' | 'mousewheel', EventListener>
@@ -100,19 +100,27 @@ export function useSimulation(
     window.addEventListener('pointerup', release)
     window.addEventListener('pointercancel', release)
 
-    // §10: shape Tools spawn on pointer-down; the Select Tool is left to the MouseConstraint.
-    const spawn = (e: PointerEvent) => {
+    // §7: canvas pointer-down by Tool. The Select Tool is left to the MouseConstraint.
+    const onPointerDown = (e: PointerEvent) => {
       const shape = toolRef.current
       if (shape === 'select' || e.button !== 0) return
-      const { size, density, colour } = objectRef.current
       const rect = canvas.getBoundingClientRect()
+      // §11.6: remove the topmost Object under the pointer (drawn last = topmost); Platforms and Boundaries are ignored.
+      if (shape === 'delete') {
+        const point = { x: e.clientX - rect.left, y: e.clientY - rect.top }
+        const hit = Query.point(world.bodies.filter((b) => b.label === 'object'), point).pop()
+        if (hit) Composite.remove(world, hit)
+        return
+      }
+      // §10: shape Tools spawn at the pointer, clamped inside the world.
+      const { size, density, colour } = objectRef.current
       const r = size / 2
       const x = Math.min(Math.max(e.clientX - rect.left, r), w - r)
       const y = Math.min(Math.max(e.clientY - rect.top, r), h - r)
       const fill = colour === 'random' ? OBJECT_COLOURS[Math.floor(Math.random() * OBJECT_COLOURS.length)] : colour
       Composite.add(world, createObject(shape, x, y, size, density, fill, worldRef.current))
     }
-    canvas.addEventListener('pointerdown', spawn)
+    canvas.addEventListener('pointerdown', onPointerDown)
 
     // §9.4
     const resize = () => {
@@ -194,7 +202,7 @@ export function useSimulation(
       canvas.removeEventListener('touchend', handlers.mouseup)
       window.removeEventListener('pointerup', release)
       window.removeEventListener('pointercancel', release)
-      canvas.removeEventListener('pointerdown', spawn)
+      canvas.removeEventListener('pointerdown', onPointerDown)
       mcRef.current = null
       engineRef.current = null
       ;(Events.off as (obj: object) => void)(engine)

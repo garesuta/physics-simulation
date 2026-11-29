@@ -1,4 +1,4 @@
-import { Circle, MousePointer2, RectangleHorizontal, Triangle, type LucideIcon } from 'lucide-react'
+import { Circle, MousePointer2, RectangleHorizontal, Trash2, Triangle, type LucideIcon } from 'lucide-react'
 import type { Tool } from '../simulation/useSimulation'
 import { FOCUS, Tooltip } from './controls'
 
@@ -7,6 +7,7 @@ const TOOLS: [Tool, string, string, LucideIcon][] = [
   ['circle', 'Circle', 'C', Circle],
   ['rectangle', 'Rectangle', 'B', RectangleHorizontal],
   ['triangle', 'Triangle', 'T', Triangle],
+  ['delete', 'Delete', 'D', Trash2],
 ]
 
 export default function Toolbar({ tool, onToolChange }: { tool: Tool; onToolChange: (tool: Tool) => void }) {
